@@ -1,81 +1,122 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>موقفي | حجز مواقف السيارات</title>
-<meta name="claude:search" content="A demo car parking booking site. Visitors pick a spot on the lot map, see the price and book it. English interface.">
-<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;700&display=swap" rel="stylesheet">
+<title>CityPark</title>
+<meta name="claude:search" content="CityPark, a demo parking management page. Log in or register, then add, update, delete and report parking records with daily fees.">
 <style>
-:root{--bg:#eef1f4;--card:#fff;--ink:#17222e;--road:#2d3742;--line:#f2c230;--free:#177a52;--busy:#a7b0ba;--link:#1d5fbf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141b23;--card:#1e2833;--ink:#e8eef4;--road:#0c1117;--busy:#4a5663;--link:#7fb0ff;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#141b23;--card:#1e2833;--ink:#e8eef4;--road:#0c1117;--busy:#4a5663;--link:#7fb0ff;color-scheme:dark}
+:root{--bg:#f1f4f9;--card:#fff;--ink:#111827;--mute:#687388;--navy:#243a85;--head:#243a85;--teal:#419187;--blue:#3762e4;--sel:#aef4e4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121826;--card:#1b2335;--ink:#eef1f7;--mute:#9aa6bc;--navy:#9db2ff;--sel:#1f5c52;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121826;--card:#1b2335;--ink:#eef1f7;--mute:#9aa6bc;--navy:#9db2ff;--sel:#1f5c52;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Readex Pro",Tahoma,sans-serif}
-main{max-width:640px;margin:auto;padding:20px 16px}
-h1{font-size:2rem;margin:0}h2{font-size:1.2rem;margin:32px 0 8px}
-.lot{background:var(--road);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(4,1fr);row-gap:44px;position:relative}
-.lot::after{content:"";position:absolute;inset-inline:14px;top:120px;border-top:4px dashed var(--line)}
-.spot{height:84px;border:0;border-inline:3px solid #fff;background:none;color:#fff;font:inherit;cursor:pointer;padding:6px}
-.spot span{display:flex;height:100%;align-items:center;justify-content:center;border-radius:8px;background:var(--free)}
-.spot:disabled{cursor:default}.spot:disabled span{background:var(--busy)}
-.spot[aria-pressed=true] span{background:var(--line);color:#17222e}
-:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-form{background:var(--card);border-radius:12px;padding:16px;display:grid;gap:10px}
-label{display:grid;gap:4px}
-input,select,.go{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--busy);background:var(--card);color:var(--ink);width:100%}
-.go{background:var(--line);color:#17222e;border:0;font-weight:700;cursor:pointer}
-#msg{min-height:1.7em;margin:8px 0;font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:12px}
+[hidden]{display:none!important}
+h1,h2{color:var(--navy);text-align:center;margin:8px 0}
+.logo{font-size:5rem;font-weight:700;color:var(--teal);text-align:center;line-height:1}
+.sub,.sm{text-align:center;color:var(--mute);margin:4px 0 16px}
+input,select{width:100%;font:inherit;padding:12px 4px;margin-bottom:8px;border:0;border-bottom:2px solid var(--mute);background:transparent;color:var(--ink)}
+select{background:var(--blue);color:#fff;border:0;border-radius:8px;text-align:center;font-weight:700}
+input:disabled,select:disabled{opacity:.55}
+button{font:inherit;font-size:.85rem;font-weight:700;padding:12px 4px;border:0;border-radius:8px;color:#fff;background:var(--blue);cursor:pointer;width:100%}
+.n{background:#243a85}.t{background:#419187}.g{background:#66728a}.o{background:#c2701f}.r{background:#c83830}.k{background:#121829}
+.w{margin-top:8px}
+.err{color:#d93a32;text-align:center;min-height:1.5em;margin:8px 0}
+header{display:flex;justify-content:space-between;align-items:center;background:var(--head);color:#fff;padding:8px 12px;border-radius:8px}
+header button{width:auto;padding:8px 16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#total{color:var(--teal);text-align:center;font-size:1.3rem;font-weight:700}
+#list button{background:var(--card);color:var(--ink);text-align:left;font-weight:400;border-radius:0;border-bottom:1px solid var(--bg);padding:12px 8px}
+#list button[aria-pressed=true]{background:var(--sel)}
+#report{background:var(--card);border-radius:8px;padding:12px;white-space:pre-line}
 </style>
 </head>
 <body>
 <main>
-<h1>Mawqifi</h1>
-<p>Pick a green spot, choose your hours and book. <span id="count"></span></p>
-<div class="lot" id="lot"></div>
-<h2>Booking</h2>
-<form id="f">
-<label>Your name <input id="name" required></label>
-<label>Plate number <input id="plate" required></label>
-<label>Duration <select id="h"></select></label>
-<div>Price: <b id="price"></b></div>
-<button class="go">Book spot</button>
-</form>
-<p id="msg" role="status"></p>
-<h2>Prices and opening hours</h2>
-<p>OMR 0.500 per hour, up to OMR 3 a day. Open 24 hours.</p>
+<section id="login">
+<div class="logo">P</div><h1>CityPark</h1><p class="sub">Smart Parking Management</p>
+<input id="u" placeholder="Username" aria-label="Username"><input id="p" type="password" placeholder="Password" aria-label="Password">
+<button class="n" id="in">LOGIN</button><button class="t w" id="toReg">CREATE ACCOUNT</button>
+<p class="err" id="e1" role="status"></p><p class="sm">Demo admin: admin / admin123</p>
+</section>
+<section id="register" hidden>
+<h1>Register</h1>
+<input id="ru" placeholder="Choose a username" aria-label="Choose a username"><input id="rp" type="password" placeholder="Password (min 4 characters)" aria-label="Password"><input id="rc" type="password" placeholder="Confirm password" aria-label="Confirm password">
+<button class="t" id="reg">REGISTER</button><button class="g w" id="back">BACK TO LOGIN</button>
+<p class="err" id="e2" role="status"></p>
+</section>
+<section id="app" hidden>
+<header><b id="hi"></b><button class="r" id="out">LOGOUT</button></header>
+<h3>Parking Record</h3>
+<input id="plate" placeholder="Number plate (e.g. ABC 123)" aria-label="Number plate"><input id="owner" placeholder="Owner name" aria-label="Owner name">
+<select id="type" aria-label="Vehicle type"><option value="">Select vehicle type</option><option>Car</option><option>Motorbike</option><option>Truck</option></select>
+<input id="days" type="number" min="1" placeholder="Number of days" aria-label="Number of days">
+<div id="total">Total: 0</div>
+<div class="grid">
+<button id="new">NEW</button><button class="t" id="ins">INSERT</button><button class="o" id="upd">UPDATE</button><button class="r" id="del">DELETE</button>
+<button class="n" id="calc">CALC</button><button class="g" id="reset">RESET</button><button id="rep">REPORT</button><button class="k" id="close">CLOSE</button>
+</div>
+<p class="err" id="e3" role="status"></p>
+<div id="report" hidden></div>
+<p class="sm" id="num"></p>
+<div id="list"></div>
+</section>
 </main>
 <script>
-const $=id=>document.getElementById(id), taken=new Set([2,5,6,9]);
-let sel=null, mine=null;
-try{mine=JSON.parse(localStorage.getItem('spot'))}catch(e){}
-if(mine) taken.add(mine);
-for(let h=1;h<=12;h++) $('h').add(new Option(h+(h>1?' hours':' hour'),h));
-const price=()=>Math.min($('h').value*0.5,3).toFixed(3)+' OMR';
-const show=()=>$('price').textContent=price();
-$('h').onchange=show; show();
+const $=id=>document.getElementById(id),rate={Car:200,Motorbike:100,Truck:500},F=['plate','owner','type','days'];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let users=load('cp_users',{}),recs=load('cp_recs',[]),sel=-1,editing=false,sure=false;
+const page=id=>['login','register','app'].forEach(s=>$(s).hidden=s!==id);
+const msg=t=>$('e3').textContent=t;
+const fee=()=>(rate[$('type').value]||0)*Math.max(0,parseInt($('days').value)||0);
+const calc=()=>$('total').textContent='Total: '+fee();
+function lock(v){F.forEach(f=>$(f).disabled=v)}
+function clear(){F.forEach(f=>$(f).value='');sel=-1;editing=false;sure=false;lock(false);$('upd').textContent='UPDATE';$('del').textContent='DELETE';$('report').hidden=true;msg('');calc();draw()}
 function draw(){
-  $('lot').innerHTML='';
-  for(let i=1;i<=12;i++){
+  $('list').innerHTML='';
+  recs.forEach((r,i)=>{
     const b=document.createElement('button');
-    b.className='spot'; b.type='button'; b.disabled=taken.has(i);
-    b.setAttribute('aria-pressed',sel===i);
-    b.setAttribute('aria-label','Spot '+i+(taken.has(i)?' booked':' available'));
-    b.innerHTML='<span>P'+i+'</span>';
-    b.onclick=()=>{sel=i;$('msg').textContent='You picked spot P'+i;draw()};
-    $('lot').append(b);
-  }
-  $('count').textContent='Available now: '+(12-taken.size);
+    b.textContent=[r.plate,r.owner,r.type,r.days+' d',r.days*rate[r.type]].join(' | ');
+    b.setAttribute('aria-pressed',i===sel);
+    b.onclick=()=>{clear();sel=i;F.forEach(f=>$(f).value=r[f]);lock(true);calc();draw()};
+    $('list').append(b);
+  });
+  $('num').textContent='Records: '+recs.length;
 }
-$('f').onsubmit=e=>{
-  e.preventDefault();
-  if(!sel){$('msg').textContent='Pick a green spot on the map first.';return}
-  taken.add(sel);
-  try{localStorage.setItem('spot',sel)}catch(e){}
-  $('msg').textContent='Spot P'+sel+' booked for '+$('name').value+'. Price: '+price();
-  sel=null; draw();
-};
-draw();
+function read(){
+  const r=Object.fromEntries(F.map(f=>[f,$(f).value.trim()]));
+  if(F.some(f=>!r[f])||!(+r.days>=1)||!Number.isInteger(+r.days)){msg('Fill in all fields. Days must be 1 or more.');return}
+  r.plate=r.plate.toUpperCase();
+  if(recs.some((x,i)=>i!==sel&&x.plate===r.plate)){msg('This number plate already exists.');return}
+  return r;
+}
+function enter(name){$('hi').textContent='Welcome, '+name;$('p').value='';$('e1').textContent='';page('app');clear()}
+$('in').onclick=()=>{const u=$('u').value.trim(),p=$('p').value;
+  if((u==='admin'&&p==='admin123')||(Object.hasOwn(users,u)&&users[u]===p))enter(u);else $('e1').textContent='Invalid username or password.'};
+$('toReg').onclick=()=>page('register');
+$('back').onclick=()=>page('login');
+$('reg').onclick=()=>{const u=$('ru').value.trim(),p=$('rp').value,e=$('e2');
+  if(!u)e.textContent='Choose a username.';
+  else if(u==='admin'||Object.hasOwn(users,u))e.textContent='Username already taken.';
+  else if(p.length<4)e.textContent='Password needs at least 4 characters.';
+  else if(p!==$('rc').value)e.textContent='Passwords do not match.';
+  else{users[u]=p;save('cp_users',users);e.textContent='';['ru','rp','rc'].forEach(i=>$(i).value='');enter(u)}};
+$('out').onclick=$('close').onclick=()=>page('login');
+$('new').onclick=$('reset').onclick=clear;
+$('calc').onclick=calc;
+$('type').onchange=$('days').oninput=calc;
+$('ins').onclick=()=>{if(sel>=0){msg('Press NEW before adding a record.');return}
+  const r=read();if(!r)return;recs.push(r);save('cp_recs',recs);clear();msg('Record inserted successfully.')};
+$('upd').onclick=()=>{if(sel<0){msg('Select a record first.');return}
+  if(!editing){editing=true;lock(false);$('upd').textContent='SAVE';return}
+  const r=read();if(!r)return;recs[sel]=r;save('cp_recs',recs);clear();msg('Record updated successfully.')};
+$('del').onclick=()=>{if(sel<0){msg('Select a record first.');return}
+  if(!sure){sure=true;$('del').textContent='SURE?';return}
+  recs.splice(sel,1);save('cp_recs',recs);clear();msg('Record deleted.')};
+$('rep').onclick=()=>{const b=$('report');b.hidden=!b.hidden;
+  b.textContent=Object.keys(rate).map(t=>t+': '+recs.filter(r=>r.type===t).length).join('\n')+'\nTotal income: '+recs.reduce((s,r)=>s+r.days*rate[r.type],0)};
 </script>
 </body>
 </html>
