@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>موقفي | حجز مواقف السيارات</title>
+<meta name="claude:search" content="A demo car parking booking site. Visitors pick a spot on the lot map, see the price and book it. English interface.">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17222e;--road:#2d3742;--line:#f2c230;--free:#177a52;--busy:#a7b0ba;--link:#1d5fbf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141b23;--card:#1e2833;--ink:#e8eef4;--road:#0c1117;--busy:#4a5663;--link:#7fb0ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#141b23;--card:#1e2833;--ink:#e8eef4;--road:#0c1117;--busy:#4a5663;--link:#7fb0ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Readex Pro",Tahoma,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px}
+h1{font-size:2rem;margin:0}h2{font-size:1.2rem;margin:32px 0 8px}
+.lot{background:var(--road);border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(4,1fr);row-gap:44px;position:relative}
+.lot::after{content:"";position:absolute;inset-inline:14px;top:120px;border-top:4px dashed var(--line)}
+.spot{height:84px;border:0;border-inline:3px solid #fff;background:none;color:#fff;font:inherit;cursor:pointer;padding:6px}
+.spot span{display:flex;height:100%;align-items:center;justify-content:center;border-radius:8px;background:var(--free)}
+.spot:disabled{cursor:default}.spot:disabled span{background:var(--busy)}
+.spot[aria-pressed=true] span{background:var(--line);color:#17222e}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+form{background:var(--card);border-radius:12px;padding:16px;display:grid;gap:10px}
+label{display:grid;gap:4px}
+input,select,.go{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--busy);background:var(--card);color:var(--ink);width:100%}
+.go{background:var(--line);color:#17222e;border:0;font-weight:700;cursor:pointer}
+#msg{min-height:1.7em;margin:8px 0;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Mawqifi</h1>
+<p>Pick a green spot, choose your hours and book. <span id="count"></span></p>
+<div class="lot" id="lot"></div>
+<h2>Booking</h2>
+<form id="f">
+<label>Your name <input id="name" required></label>
+<label>Plate number <input id="plate" required></label>
+<label>Duration <select id="h"></select></label>
+<div>Price: <b id="price"></b></div>
+<button class="go">Book spot</button>
+</form>
+<p id="msg" role="status"></p>
+<h2>Prices and opening hours</h2>
+<p>OMR 0.500 per hour, up to OMR 3 a day. Open 24 hours.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id), taken=new Set([2,5,6,9]);
+let sel=null, mine=null;
+try{mine=JSON.parse(localStorage.getItem('spot'))}catch(e){}
+if(mine) taken.add(mine);
+for(let h=1;h<=12;h++) $('h').add(new Option(h+(h>1?' hours':' hour'),h));
+const price=()=>Math.min($('h').value*0.5,3).toFixed(3)+' OMR';
+const show=()=>$('price').textContent=price();
+$('h').onchange=show; show();
+function draw(){
+  $('lot').innerHTML='';
+  for(let i=1;i<=12;i++){
+    const b=document.createElement('button');
+    b.className='spot'; b.type='button'; b.disabled=taken.has(i);
+    b.setAttribute('aria-pressed',sel===i);
+    b.setAttribute('aria-label','Spot '+i+(taken.has(i)?' booked':' available'));
+    b.innerHTML='<span>P'+i+'</span>';
+    b.onclick=()=>{sel=i;$('msg').textContent='You picked spot P'+i;draw()};
+    $('lot').append(b);
+  }
+  $('count').textContent='Available now: '+(12-taken.size);
+}
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  if(!sel){$('msg').textContent='Pick a green spot on the map first.';return}
+  taken.add(sel);
+  try{localStorage.setItem('spot',sel)}catch(e){}
+  $('msg').textContent='Spot P'+sel+' booked for '+$('name').value+'. Price: '+price();
+  sel=null; draw();
+};
+draw();
+</script>
+</body>
+</html>
